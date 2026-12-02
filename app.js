@@ -78,9 +78,11 @@ function fcChips(p) {
   return `<span class="fcl">${f.dias.slice(0, 3).map((d, i) => `<span class="chip-fc ${rainCls(d.prob_lluvia)}">${icon(rainIcon(d.prob_lluvia))}${DAYN[i]} ${d.prob_lluvia}%</span>`).join('')}</span>`;
 }
 function render(d) {
-  DATA = d;
   const s = d.estadisticas;
   $('#parcelCount').textContent = s.parcelas; $('#areaCount').textContent = Number(s.hectareas).toFixed(1);
+  // Visitante sin cuenta: solo totales de la portada; los datos de parcelas son para cuentas aprobadas.
+  if (d.alcance === 'publico') { $('#sensorCount').textContent = s.sensores; $('#readCountKpi').textContent = s.lecturas; return; }
+  DATA = d;
   $('#sensorCount').textContent = s.sensores; $('#alertCount').textContent = s.alertas_pendientes;
   $('#lastReading').textContent = `${when(s.ultima_lectura)} (${ago(s.ultima_lectura)})`;
   $('#updatedAt').textContent = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -97,15 +99,16 @@ function render(d) {
   $('#alertList').innerHTML = d.alertas.map(a => `<div class="alert ${a.atendida ? 'done' : ''}"><span class="a-ic ${esc(a.nivel)}">${icon('alert')}</span><span class="t">${esc(a.codigo)} · ${esc(a.parcela)} <span class="badge ${esc(a.nivel)}">${esc(a.nivel)}</span>${a.atendida ? '<span class="badge">Atendida</span>' : ''}</span>
     <span><span class="m">${esc(a.mensaje)}</span><br><span class="muted sm">${esc(when(a.creada_en))}</span>${canAttend && !a.atendida ? ` <button class="btn sm" data-attend="${Number(a.id)}">${icon('check')}Marcar atendida</button>` : ''}</span></div>`).join('') || '<p class="muted">Sin alertas registradas.</p>';
   const sel = $('#chatParcel'), cur = sel.value || (ME?.parcela) || 'TODAS';
-  sel.innerHTML = (d.alcance && d.alcance !== 'todas' ? '' : '<option value="TODAS">Todas las parcelas</option>') + d.parcelas.map(p => `<option value="${esc(p.codigo)}">${esc(p.codigo)} · ${esc(p.nombre)}</option>`).join('');
+  sel.innerHTML = (d.alcance && !['todas', 'demo'].includes(d.alcance) ? '' : '<option value="TODAS">Todas las parcelas</option>') + d.parcelas.map(p => `<option value="${esc(p.codigo)}">${esc(p.codigo)} · ${esc(p.nombre)}</option>`).join('');
   sel.value = cur; if (!sel.value && sel.options.length) sel.selectedIndex = 0;
   drawMap(d.parcelas);
   if (selected) fillDetail();
 }
 function setStatus(kind, text) { const s = $('#liveStatus'); s.className = 'status ' + kind; s.querySelector('.txt').textContent = text; }
-// Solo se guarda una copia pública, compartida y sin nombres personales.
-// Nunca se almacena la vista limitada de una cuenta en la caché de visitantes.
-const LAST_PUBLIC = 'agvDatosPublicosV1';
+// Para visitantes solo se guardan los totales de la portada (sin datos de parcelas).
+// Nunca se almacena la vista de una cuenta en la caché de visitantes.
+const LAST_PUBLIC = 'agvPortadaV2';
+try { localStorage.removeItem('agvDatosPublicosV1'); } catch (_) { }
 let OFFLINE = false;
 async function refresh() {
   try {
@@ -120,7 +123,7 @@ async function refresh() {
     OFFLINE = true;
     setStatus('off', 'Fuera de línea');
     $('#demoBanner').hidden = false;
-    $('#demoBanner').innerHTML = `${icon('info')}<span><b>Sistema fuera de línea por el momento.</b> ${saved ? `Se muestran datos públicos guardados (${esc(when(saved.t))}). ` : ''}Se actualizará solo en cuanto el sistema vuelva a estar activo.</span>`;
+    $('#demoBanner').innerHTML = `${icon('info')}<span><b>Sistema fuera de línea por el momento.</b> ${saved ? `Se muestran los totales guardados (${esc(when(saved.t))}). ` : ''}Se actualizará solo en cuanto el sistema vuelva a estar activo.</span>`;
     if (saved && (!DATA || DATA._old)) render({ ...saved.d, _old: true });
   }
 }
@@ -229,9 +232,13 @@ $('#logout').onclick = () => { logout(); toast('Sesión cerrada'); };
 function setUser(u) {
   ME = u;
   document.body.classList.toggle('member', !!u); document.body.classList.toggle('guest', !u);
-  $('#heroTitle').textContent = u ? `Hola, ${u.nombre.split(' ')[0]}.` : 'Datos de campo claros para cuidar cada parcela.';
-  $('#heroLead').textContent = u ? (u.rol === 'admin' ? 'Vista completa de todas las parcelas: sensores, pronóstico, alertas y actividad del equipo.' : `Aquí está la información de tu parcela${u.parcela ? ` ${u.parcela} · ${u.parcela_nombre}` : ''}: sensores, gráficas, pronóstico y alertas.`)
-    : 'Humedad del suelo, temperatura, lluvia y vigor de las plantas en cada parcela, con pronóstico del clima, alertas al momento y un asistente que orienta a cada integrante del equipo.';
+  $('#heroTitle').textContent = u ? `Hola, ${u.nombre.split(' ')[0]}.` : 'AgroVigía';
+  const lead = !u ? 'Monitoreo inteligente de parcelas en Macuspana, Tabasco: sensores de humedad, temperatura, lluvia y vigor de las plantas, pronóstico del clima, alertas a tiempo y un asistente que orienta a cada productor.'
+    : u.alcance === 'todas' ? 'Vista completa de todas las parcelas: sensores, pronóstico, alertas y actividad del equipo.'
+    : u.alcance === 'demo' ? 'Recorrido de solo lectura por las parcelas del proyecto: sensores, gráficas y pronóstico. Pregúntale a Vigía cómo se interpreta cada dato.'
+    : u.alcance === 'ninguna' ? 'Tu cuenta todavía no tiene una parcela asignada. Pide al administrador que te asigne una para ver sus datos.'
+    : `Aquí está la información de tu parcela ${u.parcela || u.alcance}${u.parcela_nombre ? ' · ' + u.parcela_nombre : ''}: sensores, gráficas, pronóstico y alertas.`;
+  $('#heroLead').textContent = lead;
   if (u) setTimeout(() => map?.invalidateSize(), 150);
   if (!u) { DATA = null; selected = null; $('#detail').hidden = true; for (const c of Object.keys(markers)) { layer?.removeLayer(markers[c]); delete markers[c]; } firstFit = true; toggleChat(false); }
   $('#accountBtn').innerHTML = u ? `${icon('user')}<span>${esc(u.nombre.split(' ')[0])}</span>` : `${icon('user')}<span>Entrar</span>`;
@@ -329,13 +336,6 @@ async function send() {
 }
 $('#sendQuestion').onclick = send;
 $('#chatQuestion').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
-
-// ------------------------------------------------------------ visitantes
-async function tour() {
-  const steps = [['#proyecto', 'Así funciona: sensores, base de datos, pronóstico y recomendaciones.'], ['#mapa', 'Mapa de parcelas: toca una para ver su detalle.'], ['#pronostico', 'Pronóstico de lluvia y temperatura de cada parcela.'], ['#lecturas', 'Lecturas de sensores y alertas automáticas.'], ['#cuenta', 'Espacio del equipo: cada quien ve su parcela y a su responsable.']];
-  for (const [sel, text] of steps) { $(sel).scrollIntoView({ behavior: 'smooth', block: 'start' }); toast(text); await new Promise(r => setTimeout(r, 3600)); }
-  if (DATA?.parcelas?.[0]) openDetail(DATA.parcelas[0].codigo, true);
-}
 
 document.addEventListener('click', e => { if (e.target.closest('#foldBtn')) setFold($('#focusBox').classList.contains('closed')); });
 // ------------------------------------------------------------ burbuja del asistente

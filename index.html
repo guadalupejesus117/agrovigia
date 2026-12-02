@@ -20,7 +20,7 @@
     <span class="brand-txt"><b>Agro<span>Vigía</span></b><small>Monitoreo de parcelas · Macuspana</small></span>
   </a>
   <nav class="links" aria-label="Secciones">
-    <a href="#proyecto" class="guest-only">Proyecto</a><a href="#mapa">Mapa</a><a href="#pronostico">Pronóstico</a><a href="#lecturas">Lecturas</a><a href="#cuenta" class="member-only">Mi espacio</a>
+    <a href="#proyecto" class="guest-only">Cómo funciona</a><a href="#ayuda" class="guest-only">A quién ayuda</a><a href="#cuentas" class="guest-only">Acceso</a><a href="#mapa" class="member-only">Mapa</a><a href="#pronostico" class="member-only">Pronóstico</a><a href="#lecturas" class="member-only">Lecturas</a><a href="#cuenta" class="member-only">Mi espacio</a>
   </nav>
   <div class="top-right">
     <span id="liveStatus" class="status"><span class="dot"></span><span class="txt">Conectando…</span></span>
@@ -32,16 +32,18 @@
   <div class="hero-in">
     <div class="hero-copy">
       <span class="eyebrow"><i data-i="pin"></i>Macuspana, Tabasco · Proyecto universitario</span>
-      <h1 id="heroTitle">Datos de campo claros para cuidar cada parcela.</h1>
+      <img class="hero-logo guest-only" src="logo.svg" alt="" width="96" height="96">
+      <h1 id="heroTitle">AgroVigía</h1>
       <p class="lead" id="heroLead">Humedad del suelo, temperatura, lluvia y vigor de las plantas en cada parcela, con pronóstico del clima, alertas al momento y un asistente que orienta a cada integrante del equipo.</p>
-      <div class="hero-actions"><button class="btn primary lg guest-only" data-open-auth><i data-i="key"></i>Iniciar sesión</button><button class="btn ghost lg guest-only" data-open-register><i data-i="userplus"></i>Solicitar acceso</button><a class="btn primary lg" href="#mapa"><i data-i="map"></i>Ver parcelas</a><a class="btn ghost lg member-only" href="#cuenta"><i data-i="user"></i>Mi espacio</a></div>
+      <div class="hero-actions"><button class="btn primary lg guest-only" data-open-auth><i data-i="key"></i>Iniciar sesión</button><button class="btn ghost lg guest-only" data-open-register><i data-i="userplus"></i>Solicitar acceso</button><a class="btn ghost lg guest-only" href="#proyecto"><i data-i="eye"></i>Cómo funciona</a><a class="btn primary lg member-only" href="#mapa"><i data-i="map"></i>Ver parcelas</a><a class="btn ghost lg member-only" href="#cuenta"><i data-i="user"></i>Mi espacio</a></div>
     </div>
     <div class="kpis">
       <article><span class="k-ic"><i data-i="sprout"></i></span><div><small>Parcelas</small><b id="parcelCount">—</b></div></article>
       <article><span class="k-ic"><i data-i="layers"></i></span><div><small>Hectáreas</small><b id="areaCount">—</b></div></article>
       <article><span class="k-ic"><i data-i="radio"></i></span><div><small>Sensores activos</small><b id="sensorCount">—</b></div></article>
-      <article><span class="k-ic warn"><i data-i="bell"></i></span><div><small>Alertas pendientes</small><b id="alertCount">—</b></div></article>
-      <p class="updated"><i data-i="history"></i>Última lectura <b id="lastReading">—</b> · actualizado <b id="updatedAt">—</b></p>
+      <article class="member-only"><span class="k-ic warn"><i data-i="bell"></i></span><div><small>Alertas pendientes</small><b id="alertCount">—</b></div></article>
+      <article class="guest-only"><span class="k-ic"><i data-i="history"></i></span><div><small>Lecturas registradas</small><b id="readCountKpi">—</b></div></article>
+      <p class="updated member-only"><i data-i="history"></i>Última lectura <b id="lastReading">—</b> · actualizado <b id="updatedAt">—</b></p>
     </div>
   </div>
 </section>
@@ -50,27 +52,40 @@
   <div id="demoBanner" class="banner" hidden></div>
 
   <section class="card guest-only" id="proyecto">
-    <div class="card-head"><div><span class="kicker">Sobre el proyecto</span><h2>¿Cómo funciona AgroVigía?</h2><p>Productores y técnicos de la comunidad toman decisiones con datos de campo.</p></div></div>
+    <div class="card-head"><div><span class="kicker">Sobre el proyecto</span><h2>¿Cómo funciona AgroVigía?</h2><p>Sensores en cada parcela, un servidor en Python con base de datos PostgreSQL y una página para el equipo.</p></div></div>
     <div class="steps">
       <div class="step"><span class="s-ic"><i data-i="radio"></i></span><b>1. Sensores en campo</b><p>Cada parcela mide humedad del suelo, temperatura, lluvia y NDVI (vigor de las plantas).</p></div>
-      <div class="step"><span class="s-ic"><i data-i="database"></i></span><b>2. Registro central</b><p>Cada lectura, alerta y consulta queda guardada en el sistema del proyecto.</p></div>
-      <div class="step"><span class="s-ic"><i data-i="cloudsun"></i></span><b>3. Pronóstico</b><p>Se consulta el clima de los próximos 3 días en la ubicación de cada parcela.</p></div>
-      <div class="step"><span class="s-ic"><i data-i="sparkles"></i></span><b>4. Recomendaciones</b><p>El sistema avisa riesgos y da consejos según el puesto de cada persona.</p></div>
+      <div class="step"><span class="s-ic"><i data-i="database"></i></span><b>2. Registro central</b><p>Cada lectura, alerta y consulta se guarda en PostgreSQL, en la computadora del proyecto.</p></div>
+      <div class="step"><span class="s-ic"><i data-i="cloudsun"></i></span><b>3. Pronóstico</b><p>Se consulta el clima de los próximos 3 días en la ubicación exacta de cada parcela.</p></div>
+      <div class="step"><span class="s-ic"><i data-i="sparkles"></i></span><b>4. Alertas y Vigía</b><p>El sistema avisa riesgos y el asistente Vigía orienta a cada persona según su puesto y su parcela.</p></div>
     </div>
-    <div class="who">
-      <div><h3><i data-i="eye"></i>Visitantes</h3><p>Cualquiera puede revisar el mapa, parcelas, lecturas, pronóstico, alertas e historial <b>sin registrarse</b>. La vista pública no muestra nombres de productores ni datos de cuentas.</p></div>
-      <div><h3><i data-i="userplus"></i>¿Quién puede registrarse?</h3><p>Ayudantes de campo, ayudantes del agrónomo, productores e integrantes de cooperativas, y estudiantes. Al registrarte eliges tu puesto y a quién apoyas; <b>el administrador aprueba</b> cada solicitud.</p></div>
-      <div><h3><i data-i="shield"></i>Cuentas principales</h3><p>El administrador, el agrónomo, el técnico y <b>un responsable por cada parcela</b> ya están dados de alta en el sistema.</p></div>
+    <figure class="diagram"><img src="img/arquitectura.png" alt="Diagrama: sensores, servidor Python, PostgreSQL, panel del administrador, túnel Cloudflare, Open-Meteo y Groq, página pública y personas" loading="lazy" width="1600" height="900"><figcaption>Arquitectura del sistema: la base de datos nunca se expone a Internet; la página se conecta por un túnel seguro.</figcaption></figure>
+  </section>
+
+  <section class="card guest-only" id="ayuda">
+    <div class="card-head"><div><span class="kicker">Impacto</span><h2>¿A quién ayuda?</h2><p>Decisiones de campo con datos, no a ojo.</p></div></div>
+    <div class="benefits">
+      <div><span class="s-ic"><i data-i="home"></i></span><h3>Productores</h3><p>Saben si va a llover antes de regar o aplicar, y ahorran agua, fertilizante y viajes a la parcela.</p></div>
+      <div><span class="s-ic"><i data-i="alert"></i></span><h3>Prevención de pérdidas</h3><p>Las alertas avisan exceso de humedad, riesgo de hongos o encharcamiento a tiempo para actuar.</p></div>
+      <div><span class="s-ic"><i data-i="sprout"></i></span><h3>Agrónomos y técnicos</h3><p>Ven el vigor de cada cultivo (NDVI), detectan sensores con datos viejos y planean sus visitas según el clima.</p></div>
+      <div><span class="s-ic"><i data-i="graduation"></i></span><h3>Estudiantes</h3><p>Aprenden con datos reales cómo la tecnología (sensores, bases de datos e IA) apoya al campo de Tabasco.</p></div>
     </div>
   </section>
 
-  <section class="card guest-only access" id="acceso">
-    <div class="access-in"><div><span class="kicker">Acceso del equipo</span><h2>¿Formas parte del proyecto?</h2>
-      <p class="muted">Inicia sesión para usar el asistente Vigía con el contexto de tu parcela y acceder a las herramientas de tu rol. Las acciones de registro y administración están restringidas al equipo autorizado.</p></div>
+  <section class="card guest-only" id="cuentas">
+    <div class="card-head"><div><span class="kicker">Acceso</span><h2>Quién ve qué</h2><p>Nadie entra sin autorización: el administrador aprueba cada cuenta y cada persona ve solo lo que le corresponde.</p></div></div>
+    <div class="who four">
+      <div><h3><i data-i="shield"></i>Administrador y personal principal</h3><p>Todas las parcelas, solicitudes, usuarios y la bitácora. El agrónomo y el técnico principal ven todas las parcelas para su trabajo.</p></div>
+      <div><h3><i data-i="pin"></i>Encargados, ayudantes y productores</h3><p>Solo <b>su parcela</b>: sensores, gráficas, pronóstico, alertas y Vigía con el contexto de esa parcela.</p></div>
+      <div><h3><i data-i="graduation"></i>Estudiantes con cuenta</h3><p>Recorrido de <b>solo lectura</b> por todas las parcelas, sin nombres de productores, y Vigía en modo educativo.</p></div>
+      <div><h3><i data-i="eye"></i>Visitantes</h3><p>Esta presentación del proyecto. Para ver datos de las parcelas hay que solicitar una cuenta.</p></div>
+    </div>
+    <figure class="diagram"><img src="img/cuentas.png" alt="Diagrama: cómo se solicita y aprueba una cuenta" loading="lazy" width="1600" height="900"><figcaption>Así se crea una cuenta: se solicita en esta página, queda pendiente y el administrador la aprueba o rechaza.</figcaption></figure>
+    <div class="access-in cta"><div><h2>¿Formas parte del proyecto?</h2><p class="muted">Inicia sesión para ver tu parcela y usar a Vigía, o solicita tu cuenta.</p></div>
       <div class="access-btns"><button class="btn primary lg" data-open-auth><i data-i="key"></i>Iniciar sesión</button><button class="btn lg" data-open-register><i data-i="userplus"></i>Solicitar acceso</button></div></div>
   </section>
 
-  <section class="grid two" id="mapa">
+  <section class="grid two member-only" id="mapa">
     <article class="card map-card" id="mapCard">
       <div class="card-head"><div><span class="kicker">Ubicación</span><h2>Mapa de parcelas</h2><p>Toca una parcela para ver su detalle completo.</p></div>
         <div class="tools"><button class="btn sm" id="layerBtn"><i data-i="layers"></i><span>Satélite</span></button><button class="btn sm" id="fitMap"><i data-i="focus"></i><span>Ver todas</span></button><button class="btn sm" id="expandMap"><i data-i="expand"></i><span>Pantalla completa</span></button></div></div>
@@ -83,7 +98,7 @@
     </article>
   </section>
 
-  <section class="card detail" id="detail" hidden>
+  <section class="card detail member-only" id="detail" hidden>
     <div class="card-head"><div><span class="kicker" id="dKicker">Detalle</span><h2 id="dTitle">Parcela</h2><p id="dSub"></p></div><button class="btn sm" id="dClose"><i data-i="x"></i><span>Cerrar</span></button></div>
     <div class="detail-grid">
       <div class="gauges" id="dGauges"></div>
@@ -95,12 +110,12 @@
     <div class="team-mini" id="dTeam"></div>
   </section>
 
-  <section class="card" id="pronostico">
+  <section class="card member-only" id="pronostico">
     <div class="card-head"><div><span class="kicker">Próximos 3 días</span><h2>Pronóstico por parcela</h2><p>Probabilidad de lluvia y temperatura en la ubicación de cada parcela.</p></div></div>
     <div class="fc-table" id="fcTable"></div>
   </section>
 
-  <section class="grid two" id="lecturas">
+  <section class="grid two member-only" id="lecturas">
     <article class="card"><div class="card-head"><div><span class="kicker">Sensores</span><h2>Últimas lecturas</h2><p id="readingCount">—</p></div></div>
       <div class="scroll"><table><thead><tr><th>Parcela</th><th>Fecha</th><th>Humedad</th><th>Temp.</th><th>Lluvia</th><th>NDVI</th><th>Riesgo</th></tr></thead><tbody id="readingRows"></tbody></table></div></article>
     <article class="card"><div class="card-head"><div><span class="kicker">Automáticas</span><h2>Alertas recientes</h2><p>Se generan cuando una lectura supera los umbrales.</p></div></div><div id="alertList" class="alert-list"></div></article>
