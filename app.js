@@ -33,7 +33,7 @@ const initials = n => String(n || '?').split(/\s+/).slice(0, 2).map(w => w[0]).j
 // ------------------------------------------------------------ mapa
 function initMap() {
   if (!window.L) return;
-  map = L.map('map', { zoomControl: true, tap: true }).setView([17.77, -92.6], 12);
+  map = L.map('map', { zoomControl: true, tap: true, attributionControl: false }).setView([17.77, -92.6], 12);
   baseLayers = {
     calles: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }),
     satelite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics' })
