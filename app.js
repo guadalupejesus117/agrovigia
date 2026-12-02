@@ -103,33 +103,40 @@ function render(d) {
   if (selected) fillDetail();
 }
 function setStatus(kind, text) { const s = $('#liveStatus'); s.className = 'status ' + kind; s.querySelector('.txt').textContent = text; }
-async function loadDemo() { if (!DEMO) DEMO = await fetch('demo.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null); return DEMO; }
-// Últimos datos vistos en este dispositivo; se muestran cuando el sistema central está apagado
+// Últimos datos vistos por esta cuenta en este dispositivo; se muestran si el sistema central está apagado
 const LAST = 'agvUltimos';
 let OFFLINE = false;
+async function ping() {
+  if (API === null) throw Error('sin dirección');
+  const r = await fetch(API + '/health', { cache: 'no-store' }); if (!r.ok) throw Error('apagado');
+}
 async function refresh() {
+  if (!token()) {  // invitado: solo la presentación del proyecto, sin datos
+    try { await ping(); setStatus('live', 'En línea'); OFFLINE = false; $('#demoBanner').hidden = true; }
+    catch (_) { OFFLINE = true; setStatus('off', 'Fuera de línea'); $('#demoBanner').hidden = false; $('#demoBanner').innerHTML = `${icon('info')}<span><b>Sistema fuera de línea por el momento.</b> El acceso del equipo estará disponible en cuanto el sistema vuelva a estar activo.</span>`; }
+    return;
+  }
   try {
     const d = await api('/api/resumen');
     render(d); setStatus('live', 'En línea'); $('#demoBanner').hidden = true;
-    if (OFFLINE) { toast('El sistema volvió a estar en línea.'); if (token() && !ME) api('/api/auth/me').then(x => setUser(x.usuario)).catch(() => { }); }
+    if (OFFLINE) { toast('El sistema volvió a estar en línea.'); if (!ME) api('/api/auth/me').then(x => setUser(x.usuario)).catch(() => { }); }
     OFFLINE = false;
     try { localStorage.setItem(LAST, JSON.stringify({ t: new Date().toISOString(), d })); } catch (_) { }
   } catch (e) {
+    if (!token()) return;
     let saved = null; try { saved = JSON.parse(localStorage.getItem(LAST) || 'null'); } catch (_) { }
-    const demo = await loadDemo();
-    const pick = saved && (!demo || saved.t > demo.generado) ? { t: saved.t, d: saved.d } : demo ? { t: demo.generado, d: demo.resumen } : null;
     OFFLINE = true;
     setStatus('off', 'Fuera de línea');
     $('#demoBanner').hidden = false;
-    $('#demoBanner').innerHTML = `${icon('info')}<span><b>Sistema fuera de línea por el momento.</b> ${pick ? `Muestras los últimos datos disponibles (${esc(when(pick.t))}). ` : ''}La página se actualizará sola en cuanto el sistema vuelva a estar activo; el acceso del equipo y el asistente estarán disponibles entonces.</span>`;
-    if (pick && (!DATA || DATA._old)) render({ ...pick.d, _old: true });
-    else if (!pick && !DATA) $('#parcelList').innerHTML = '<p class="muted">Aún no hay datos para mostrar. Vuelve a intentarlo en unos minutos.</p>';
+    $('#demoBanner').innerHTML = `${icon('info')}<span><b>Sistema fuera de línea por el momento.</b> ${saved ? `Muestras tus últimos datos (${esc(when(saved.t))}). ` : ''}Se actualizará solo en cuanto el sistema vuelva a estar activo.</span>`;
+    if (saved && (!DATA || DATA._old)) render({ ...saved.d, _old: true });
   }
 }
 document.addEventListener('click', async e => {
   const p = e.target.closest('.parcel[data-code]'); if (p) openDetail(p.dataset.code, true);
   const a = e.target.closest('[data-attend]'); if (a) { try { await api(`/api/alertas/${a.dataset.attend}/atender`, { method: 'POST', body: '{}' }); toast('Alerta marcada como atendida'); refresh(); } catch (err) { toast(err.message, true); } }
   if (e.target.closest('[data-open-auth]')) { toggleChat(false); openAuth(); }
+  if (e.target.closest('[data-open-register]')) openAuth('register');
   const c = e.target.closest('.chip[data-q]'); if (c) { if (/todas|general|compara|alertas|cada|sensores|días/i.test(c.dataset.q)) $('#chatParcel').value = 'TODAS'; $('#chatQuestion').value = c.dataset.q; send(); }
 });
 
@@ -140,7 +147,7 @@ async function openDetail(code, fly) {
   if (fly && map && markers[code]) { map.flyTo(markers[code].getLatLng(), 16, { duration: .6 }); setTimeout(() => markers[code].openPopup(), 650); }
   $('#detail').hidden = false; fillDetail();
   try { $('#detail')._hist = (await api(`/api/parcelas/${encodeURIComponent(code)}/historial`)).lecturas; }
-  catch (_) { $('#detail')._hist = (await loadDemo())?.historial?.[code] || []; }
+  catch (_) { $('#detail')._hist = []; }
   drawChart();
   if (fly) $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -229,6 +236,12 @@ $('#logout').onclick = () => { logout(); toast('Sesión cerrada'); };
 
 function setUser(u) {
   ME = u;
+  document.body.classList.toggle('member', !!u); document.body.classList.toggle('guest', !u);
+  $('#heroTitle').textContent = u ? `Hola, ${u.nombre.split(' ')[0]}.` : 'Datos de campo claros para cuidar cada parcela.';
+  $('#heroLead').textContent = u ? (u.rol === 'admin' ? 'Vista completa de todas las parcelas: sensores, pronóstico, alertas y actividad del equipo.' : `Aquí está la información de tu parcela${u.parcela ? ` ${u.parcela} · ${u.parcela_nombre}` : ''}: sensores, gráficas, pronóstico y alertas.`)
+    : 'Humedad del suelo, temperatura, lluvia y vigor de las plantas en cada parcela, con pronóstico del clima, alertas al momento y un asistente que orienta a cada integrante del equipo.';
+  if (u) setTimeout(() => map?.invalidateSize(), 150);
+  if (!u) { DATA = null; selected = null; $('#detail').hidden = true; for (const c of Object.keys(markers)) { layer?.removeLayer(markers[c]); delete markers[c]; } firstFit = true; toggleChat(false); }
   $('#accountBtn').innerHTML = u ? `${icon('user')}<span>${esc(u.nombre.split(' ')[0])}</span>` : `${icon('user')}<span>Entrar</span>`;
   $('#guestBox').hidden = !!u; $('#rolePanel').hidden = !u; $('#chatLocked').hidden = !!u; $('#chatArea').hidden = !u;
   if (!u) { $('#chatMessages').innerHTML = ''; $('#roleActions').innerHTML = ''; if (DATA) render(DATA); return; }
@@ -329,9 +342,6 @@ async function tour() {
   for (const [sel, text] of steps) { $(sel).scrollIntoView({ behavior: 'smooth', block: 'start' }); toast(text); await new Promise(r => setTimeout(r, 3600)); }
   if (DATA?.parcelas?.[0]) openDetail(DATA.parcelas[0].codigo, true);
 }
-$('#tourBtn').onclick = tour;
-$('#visitBtn').onclick = () => { localStorage.setItem('solapVisto', '1'); $('#welcome').close(); toast('Modo visitante: puedes revisar todo sin registrarte.'); };
-$('#welcomeLogin').onclick = () => { localStorage.setItem('solapVisto', '1'); $('#welcome').close(); openAuth(); };
 
 // ------------------------------------------------------------ burbuja del asistente
 function toggleChat(open) { const o = open ?? $('#chatPanel').hidden; $('#chatPanel').hidden = !o; $('#fab').classList.toggle('open', o); if (o && ME) setTimeout(() => $('#chatQuestion').focus(), 50); }
@@ -356,5 +366,4 @@ initMap(); setUser(null);
   setInterval(refresh, 5000);
   setInterval(async () => { if (OFFLINE) { await resolveApi(); } }, 30000);
   if (token()) api('/api/auth/me').then(x => { setUser(x.usuario); refresh(); }).catch(() => { });
-  else if (!localStorage.getItem('solapVisto')) $('#welcome').showModal();
 })();

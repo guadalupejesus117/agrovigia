@@ -212,3 +212,10 @@ footer{display:flex;gap:12px;align-items:center;justify-content:center;color:var
 .mt-people{display:flex;flex-wrap:wrap;gap:8px}.mt-p{display:flex;gap:8px;align-items:center;background:#f6f9f7;border-radius:12px;padding:6px 10px 6px 6px}.mt-p .avatar{width:32px;height:32px;border-radius:10px;font-size:12px}.mt-p b{font-size:13px;display:block}.mt-p small{color:var(--muted);font-size:11.5px}
 #cuenta .card{max-width:none}
 @media(max-width:620px){.fab{right:14px;bottom:14px;width:56px;height:56px}.chat-panel{right:8px;left:8px;width:auto;bottom:80px;height:calc(100dvh - 100px)}}
+
+/* Vista de invitado (sin sesión) y de integrante */
+body.guest .member-only,body.member .guest-only{display:none!important}
+body.guest .hero-in{grid-template-columns:1fr;max-width:860px}
+body.guest .hero{padding-bottom:100px}
+.access-in{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}.access-in>div:first-child{max-width:620px}.access-in p{margin:6px 0 0}
+.access-btns{display:flex;gap:10px;flex-wrap:wrap}
