@@ -20,7 +20,7 @@
     <span class="brand-txt"><b>Agro<span>Vigía</span></b><small>Monitoreo de parcelas · Macuspana</small></span>
   </a>
   <nav class="links" aria-label="Secciones">
-    <a href="#proyecto" class="guest-only">Cómo funciona</a><a href="#ayuda" class="guest-only">A quién ayuda</a><a href="#cuentas" class="guest-only">Acceso</a><a href="#mapa" class="member-only">Mapa</a><a href="#pronostico" class="member-only">Pronóstico</a><a href="#lecturas" class="member-only">Lecturas</a><a href="#cuenta" class="member-only">Mi espacio</a>
+    <a href="#video" class="guest-only">Video</a><a href="#proyecto" class="guest-only">Cómo funciona</a><a href="#ayuda" class="guest-only">A quién ayuda</a><a href="#cuentas" class="guest-only">Acceso</a><a href="#mapa" class="member-only">Mapa</a><a href="#pronostico" class="member-only">Pronóstico</a><a href="#lecturas" class="member-only">Lecturas</a><a href="#cuenta" class="member-only">Mi espacio</a>
   </nav>
   <div class="top-right">
     <span id="liveStatus" class="status"><span class="dot"></span><span class="txt">Conectando…</span></span>
@@ -35,7 +35,7 @@
       <img class="hero-logo guest-only" src="logo.svg" alt="" width="96" height="96">
       <h1 id="heroTitle">AgroVigía</h1>
       <p class="lead" id="heroLead">Humedad del suelo, temperatura, lluvia y vigor de las plantas en cada parcela, con pronóstico del clima, alertas al momento y un asistente que orienta a cada integrante del equipo.</p>
-      <div class="hero-actions"><button class="btn primary lg guest-only" data-open-auth><i data-i="key"></i>Iniciar sesión</button><button class="btn ghost lg guest-only" data-open-register><i data-i="userplus"></i>Solicitar acceso</button><a class="btn ghost lg guest-only" href="#proyecto"><i data-i="eye"></i>Cómo funciona</a><a class="btn primary lg member-only" href="#mapa"><i data-i="map"></i>Ver parcelas</a><a class="btn ghost lg member-only" href="#cuenta"><i data-i="user"></i>Mi espacio</a></div>
+      <div class="hero-actions"><button class="btn primary lg guest-only" data-open-auth><i data-i="key"></i>Iniciar sesión</button><button class="btn ghost lg guest-only" data-open-register><i data-i="userplus"></i>Solicitar acceso</button><a class="btn ghost lg guest-only" href="#video"><i data-i="eye"></i>Ver video</a><a class="btn primary lg member-only" href="#mapa"><i data-i="map"></i>Ver parcelas</a><a class="btn ghost lg member-only" href="#cuenta"><i data-i="user"></i>Mi espacio</a></div>
     </div>
     <div class="kpis">
       <article><span class="k-ic"><i data-i="sprout"></i></span><div><small>Parcelas</small><b id="parcelCount">—</b></div></article>
@@ -50,6 +50,11 @@
 
 <main class="page">
   <div id="demoBanner" class="banner" hidden></div>
+
+  <section class="card guest-only" id="video">
+    <div class="card-head"><div><span class="kicker">En 90 segundos</span><h2>Conoce AgroVigía antes de entrar</h2><p>Para qué sirve, cómo funciona y qué ve cada persona según su puesto.</p></div></div>
+    <video class="intro-video" controls preload="metadata" playsinline poster="video/portada-video.jpg"><source src="video/agrovigia.mp4" type="video/mp4">Tu navegador no puede reproducir el video.</video>
+  </section>
 
   <section class="card guest-only" id="proyecto">
     <div class="card-head"><div><span class="kicker">Sobre el proyecto</span><h2>¿Cómo funciona AgroVigía?</h2><p>Sensores en cada parcela, un servidor en Python con base de datos PostgreSQL y una página para el equipo.</p></div></div>

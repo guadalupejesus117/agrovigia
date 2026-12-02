@@ -44,7 +44,7 @@ function initMap() {
 const markerIcon = p => L.divIcon({ className: '', html: `<div class="mk ${esc(p.recomendacion.nivel)}"><span>${esc(p.codigo.replace(/\D/g, '').slice(-2))}</span></div>`, iconSize: [34, 34], iconAnchor: [17, 34], popupAnchor: [0, -30] });
 function popup(p) {
   const f = p.pronostico?.dias;
-  return `<b>${esc(p.codigo)} · ${esc(p.nombre)}</b><br><span class="muted">${esc(p.cultivo || 'Parcela')} · ${esc(p.hectareas)} ha · ${esc(p.productor || '')}</span>
+  return `<b>${esc(p.codigo)} · ${esc(p.nombre)}</b><br><span class="muted">${esc(p.cultivo || 'Parcela')} · ${esc(p.hectareas)} ha${p.productor ? ' · ' + esc(p.productor) : ''}</span>
   <div class="pop-row"><span>${icon('droplet')}${esc(val(p.humedad_suelo))}%</span><span>${icon('thermo')}${esc(val(p.temperatura))} °C</span><span>${icon('rain')}${esc(val(p.lluvia_mm))} mm</span><span>${icon('sprout')}${esc(val(p.ndvi))}</span></div>
   ${f ? `<div class="pop-row"><span>${icon(rainIcon(f[0].prob_lluvia))}Hoy ${f[0].prob_lluvia}%</span><span>Mañana ${f[1].prob_lluvia}%</span></div>` : ''}
   <span class="badge ${esc(p.recomendacion.nivel)}">Riesgo ${esc(p.recomendacion.nivel)}</span>`;
@@ -88,7 +88,7 @@ function render(d) {
   $('#updatedAt').textContent = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   $('#readingCount').textContent = `${s.lecturas} lecturas registradas`;
   $('#parcelList').innerHTML = d.parcelas.map(p => `<button class="parcel ${selected === p.codigo ? 'on' : ''}" data-code="${esc(p.codigo)}">
-      <span><span class="name">${esc(p.codigo)} · ${esc(p.nombre)}</span><br><small>${esc(p.cultivo || 'Cultivo sin especificar')} · ${esc(p.hectareas)} ha · ${esc(p.productor || '')}</small></span>
+      <span><span class="name">${esc(p.codigo)} · ${esc(p.nombre)}</span><br><small>${esc(p.cultivo || 'Cultivo sin especificar')} · ${esc(p.hectareas)} ha${p.productor ? ' · ' + esc(p.productor) : ''}</small></span>
       <span class="badge ${esc(p.recomendacion.nivel)}">${esc(p.recomendacion.nivel)}</span>
       <span class="vals"><span>${icon('droplet')}${esc(val(p.humedad_suelo))}%</span><span>${icon('thermo')}${esc(val(p.temperatura))} °C</span><span>${icon('rain')}${esc(val(p.lluvia_mm))} mm</span><span>${icon('sprout')}NDVI ${esc(val(p.ndvi))}</span></span>
       ${fcChips(p)}<span class="recl">${esc(p.recomendacion.texto)} · <i>lectura ${esc(ago(p.fecha))}</i></span></button>`).join('') || '<p class="muted">No hay parcelas registradas.</p>';
@@ -98,7 +98,7 @@ function render(d) {
   const canAttend = ME && ME.permisos.includes('alertas');
   $('#alertList').innerHTML = d.alertas.map(a => `<div class="alert ${a.atendida ? 'done' : ''}"><span class="a-ic ${esc(a.nivel)}">${icon('alert')}</span><span class="t">${esc(a.codigo)} · ${esc(a.parcela)} <span class="badge ${esc(a.nivel)}">${esc(a.nivel)}</span>${a.atendida ? '<span class="badge">Atendida</span>' : ''}</span>
     <span><span class="m">${esc(a.mensaje)}</span><br><span class="muted sm">${esc(when(a.creada_en))}</span>${canAttend && !a.atendida ? ` <button class="btn sm" data-attend="${Number(a.id)}">${icon('check')}Marcar atendida</button>` : ''}</span></div>`).join('') || '<p class="muted">Sin alertas registradas.</p>';
-  const sel = $('#chatParcel'), cur = sel.value || (ME?.parcela) || 'TODAS';
+  const sel = $('#chatParcel'), cur = (ME?.parcela) || sel.value || 'TODAS';
   sel.innerHTML = (d.alcance && !['todas', 'demo'].includes(d.alcance) ? '' : '<option value="TODAS">Todas las parcelas</option>') + d.parcelas.map(p => `<option value="${esc(p.codigo)}">${esc(p.codigo)} · ${esc(p.nombre)}</option>`).join('');
   sel.value = cur; if (!sel.value && sel.options.length) sel.selectedIndex = 0;
   drawMap(d.parcelas);
@@ -150,7 +150,7 @@ function fillDetail() {
   const p = DATA.parcelas.find(x => x.codigo === selected); if (!p) return;
   $('#dKicker').textContent = `${p.codigo} · ${p.municipio || 'Macuspana'}`;
   $('#dTitle').textContent = p.nombre;
-  $('#dSub').textContent = `${p.cultivo || 'Cultivo sin especificar'} · ${p.hectareas} ha · ${p.productor || ''} · última lectura ${when(p.fecha)} (${ago(p.fecha)})`;
+  $('#dSub').textContent = `${p.cultivo || 'Cultivo sin especificar'} · ${p.hectareas} ha${p.productor ? ' · ' + p.productor : ''} · última lectura ${when(p.fecha)} (${ago(p.fecha)})`;
   const g = [['droplet', 'Humedad del suelo', p.humedad_suelo, '%', 100], ['thermo', 'Temperatura', p.temperatura, '°C', 45], ['rain', 'Lluvia', p.lluvia_mm, 'mm', 120], ['sprout', 'NDVI (vigor)', p.ndvi, '', 1]];
   $('#dGauges').innerHTML = g.map(([ic, n, v, u, max]) => `<div class="gauge"><span class="gh">${icon(ic)}${n}</span><b>${esc(val(v))}<small> ${u}</small></b><div class="bar"><i style="width:${v == null ? 0 : Math.max(0, Math.min(100, v / max * 100))}%"></i></div></div>`).join('');
   const f = p.pronostico;
@@ -180,11 +180,19 @@ $('#authTabs').onclick = e => { const b = e.target.closest('button'); if (b) { s
 $('#accountBtn').onclick = () => openAuth();
 function authMsg(t, ok) { const m = $('#authMessage'); m.textContent = t; m.className = 'auth-msg ' + (ok ? 'ok' : 'err'); }
 const PUESTO_IC = { ayudante_campo: 'tractor', ayudante_agronomo: 'sprout', productor: 'home', estudiante: 'graduation' };
+// Qué verá y qué podrá hacer cada puesto cuando el administrador lo apruebe (mismas reglas que my_parcel en App/app.py)
+const PUESTO_VE = {
+  ayudante_campo: ['La parcela de tu encargado: sensores, gráficas, pronóstico y alertas', 'Capturar lecturas, marcar alertas atendidas y preguntarle a Vigía sobre esa parcela'],
+  productor: ['Solo tu parcela: cómo está, si va a llover y qué conviene hacer', 'Consultar y preguntarle a Vigía; no modificas datos'],
+  estudiante: ['Todas las parcelas en solo lectura, sin nombres de productores', 'Aprender con Vigía cómo se interpretan los datos; no modificas nada'],
+  ayudante_agronomo: ['La parcela que te asignen, con enfoque agronómico', 'Revisar alertas y recomendaciones con Vigía'],
+};
 function showStep(n) { document.querySelectorAll('.reg-step').forEach(s => s.hidden = s.dataset.step !== String(n)); }
 async function startRegister() {
   showStep(1);
   if (!REG) { try { REG = await api('/api/registro/opciones'); } catch (e) { $('#puestoList').innerHTML = `<p class="muted">${esc(e.message)}</p>`; return; } }
-  $('#puestoList').innerHTML = REG.puestos.map(p => `<button type="button" class="puesto" data-p="${esc(p.codigo)}"><span class="o-ic">${icon(PUESTO_IC[p.codigo] || 'user')}</span><span><b>${esc(p.nombre)}</b><small>${esc(p.descripcion)}</small><span class="r">Acceso: ${esc(p.rol_nombre)}</span></span></button>`).join('');
+  $('#puestoList').innerHTML = REG.puestos.map(p => `<button type="button" class="puesto" data-p="${esc(p.codigo)}"><span class="o-ic">${icon(PUESTO_IC[p.codigo] || 'user')}</span><span><b>${esc(p.nombre)}</b><small>${esc(p.descripcion)}</small>${PUESTO_VE[p.codigo] ? `<span class="ve"><b>Verás:</b> ${esc(PUESTO_VE[p.codigo][0])}</span><span class="ve"><b>Podrás:</b> ${esc(PUESTO_VE[p.codigo][1])}</span>` : `<span class="r">Acceso: ${esc(p.rol_nombre)}</span>`}</span></button>`).join('') +
+    '<p class="muted sm reg-note">¿Eres encargado de parcela, agrónomo o técnico principal del proyecto? Tu cuenta la crea el administrador; pídesela directamente.</p>';
 }
 $('#puestoList').onclick = e => {
   const b = e.target.closest('.puesto'); if (!b) return;
@@ -193,7 +201,7 @@ $('#puestoList').onclick = e => {
   $('#supBox').hidden = !sups.length; $('#parBox').hidden = !(regPuesto.requiere_parcela && !sups.length);
   $('#step2Title').textContent = sups.length ? '¿A quién apoyas?' : regPuesto.requiere_parcela ? '¿En qué parcela trabajas?' : 'Cuéntanos sobre ti';
   $('#rSup').innerHTML = sups.map(s => `<option value="${s.id}" data-par="${esc(s.parcela || '')}">${esc(s.nombre)} — ${esc(s.puesto)}${s.parcela ? ` (${esc(s.parcela)} · ${esc(s.parcela_nombre)})` : ''}</option>`).join('');
-  $('#rPar').innerHTML = REG.parcelas.map(p => `<option value="${esc(p.codigo)}">${esc(p.codigo)} · ${esc(p.nombre)} — ${esc(p.productor)}</option>`).join('');
+  $('#rPar').innerHTML = REG.parcelas.map(p => `<option value="${esc(p.codigo)}">${esc(p.codigo)} · ${esc(p.nombre)}</option>`).join('');
   syncParBox(); showStep(2);
 };
 // Si la persona a la que apoya no tiene parcela (p. ej. el técnico principal), se pregunta la parcela
@@ -204,7 +212,7 @@ $('#toStep3').onclick = () => {
   if ($('#rMotivo').value.trim().length < 10) return authMsg('Explica brevemente por qué necesitas la cuenta (mínimo 10 caracteres).');
   authMsg('');
   const sup = !$('#supBox').hidden ? $('#rSup').selectedOptions[0]?.textContent : null, par = !$('#parBox').hidden ? $('#rPar').selectedOptions[0]?.textContent : null;
-  $('#regSummary').innerHTML = `<b>Puesto:</b> ${esc(regPuesto.nombre)}${sup ? `<br><b>Apoyas a:</b> ${esc(sup)}` : ''}${par ? `<br><b>Parcela:</b> ${esc(par)}` : ''}<br><b>Acceso al aprobarse:</b> ${esc(regPuesto.rol_nombre)}`;
+  $('#regSummary').innerHTML = `<b>Puesto:</b> ${esc(regPuesto.nombre)}${sup ? `<br><b>Apoyas a:</b> ${esc(sup)}` : ''}${par ? `<br><b>Parcela:</b> ${esc(par)}` : ''}${PUESTO_VE[regPuesto.codigo] ? `<br><b>Al aprobarse verás:</b> ${esc(PUESTO_VE[regPuesto.codigo][0])}` : ''}<br><b>Tu solicitud la aprueba el administrador.</b>`;
   showStep(3);
 };
 $('#loginForm').onsubmit = async e => {
@@ -233,11 +241,22 @@ function setUser(u) {
   ME = u;
   document.body.classList.toggle('member', !!u); document.body.classList.toggle('guest', !u);
   $('#heroTitle').textContent = u ? `Hola, ${u.nombre.split(' ')[0]}.` : 'AgroVigía';
+  const par = (u && (u.parcela || (u.alcance && !['todas', 'demo', 'ninguna'].includes(u.alcance) ? u.alcance : ''))) || '';
+  const parTxt = par ? `${par}${u.parcela_nombre ? ' · ' + u.parcela_nombre : ''}` : '';
+  // Mensaje de inicio de cada puesto: qué ve y qué le toca hacer
+  const LEADS = {
+    admin_general: 'Vista completa de las 4 parcelas: sensores, pronóstico, alertas y actividad del equipo. Las solicitudes de cuenta te esperan en «Mi espacio».',
+    agronomo_principal: 'Ves todas las parcelas. Tu trabajo: interpretar humedad, lluvia y vigor (NDVI) para decidir riego, drenaje y sanidad, y atender las alertas.',
+    tecnico_principal: 'Ves todas las parcelas. Tu trabajo: mantener los sensores al día, capturar lecturas y planear las visitas de campo según el clima.',
+    responsable_parcela: `Eres responsable de la parcela ${parTxt}. Revisa sus sensores, captura las lecturas, atiende sus alertas y pregúntale a Vigía qué conviene hacer.`,
+    ayudante_campo: `Apoyas${u?.supervisor ? ' a ' + u.supervisor : ' al encargado'} en la parcela ${parTxt}: visitas, lecturas y revisión de sensores. Vigía te orienta sobre esa parcela.`,
+    ayudante_agronomo: `Apoyas al agrónomo${parTxt ? ' en la parcela ' + parTxt : ''}: revisa alertas y recomendaciones con Vigía.`,
+    productor: `Aquí ves cómo está tu parcela ${parTxt}: si va a llover, cómo está la humedad y qué conviene hacer. Pregúntale a Vigía con tus propias palabras.`,
+    estudiante: 'Bienvenido al recorrido de AgroVigía: ves las parcelas en solo lectura, sin nombres de productores. Pregúntale a Vigía cómo se interpreta cada dato.',
+  };
   const lead = !u ? 'Monitoreo inteligente de parcelas en Macuspana, Tabasco: sensores de humedad, temperatura, lluvia y vigor de las plantas, pronóstico del clima, alertas a tiempo y un asistente que orienta a cada productor.'
-    : u.alcance === 'todas' ? 'Vista completa de todas las parcelas: sensores, pronóstico, alertas y actividad del equipo.'
-    : u.alcance === 'demo' ? 'Recorrido de solo lectura por las parcelas del proyecto: sensores, gráficas y pronóstico. Pregúntale a Vigía cómo se interpreta cada dato.'
     : u.alcance === 'ninguna' ? 'Tu cuenta todavía no tiene una parcela asignada. Pide al administrador que te asigne una para ver sus datos.'
-    : `Aquí está la información de tu parcela ${u.parcela || u.alcance}${u.parcela_nombre ? ' · ' + u.parcela_nombre : ''}: sensores, gráficas, pronóstico y alertas.`;
+    : LEADS[u.puesto_codigo] || (u.alcance === 'todas' ? 'Vista completa de todas las parcelas: sensores, pronóstico y alertas.' : `Aquí está la información de tu parcela ${parTxt}: sensores, gráficas, pronóstico y alertas.`);
   $('#heroLead').textContent = lead;
   if (u) setTimeout(() => map?.invalidateSize(), 150);
   if (!u) { DATA = null; selected = null; $('#detail').hidden = true; for (const c of Object.keys(markers)) { layer?.removeLayer(markers[c]); delete markers[c]; } firstFit = true; toggleChat(false); }
@@ -258,7 +277,7 @@ function setUser(u) {
   }
   if (u.permisos.includes('alertas')) acts.insertAdjacentHTML('beforeend', `<div class="tool"><h3>${icon('bell')}Alertas</h3><p>Puedes marcar alertas como atendidas en «Alertas recientes».</p></div>`);
   if (u.rol === 'admin') { acts.insertAdjacentHTML('afterbegin', `<div class="tool"><h3>${icon('userplus')}Solicitudes de cuenta</h3><div id="webReq"><p class="muted sm">Cargando…</p></div></div>`); loadRequests(); }
-  if (u.parcela) $('#chatParcel').value = u.parcela;
+  $('#chatParcel').value = u.parcela || 'TODAS'; if (!$('#chatParcel').value && $('#chatParcel').options.length) $('#chatParcel').selectedIndex = 0;
   if (DATA) render(DATA);
   emptyChat(); loadHistoryList(); loadTeam();
 }
