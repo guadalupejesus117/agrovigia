@@ -240,6 +240,8 @@ $('#logout').onclick = () => { logout(); toast('Sesión cerrada'); };
 function setUser(u) {
   ME = u;
   document.body.classList.toggle('member', !!u); document.body.classList.toggle('guest', !u);
+  // Invitado a la presentación: además de las parcelas, ve la explicación del proyecto (video, cómo funciona, a quién ayuda)
+  document.body.classList.toggle('visita', u?.puesto_codigo === 'invitado');
   $('#heroTitle').textContent = u ? `Hola, ${u.nombre.split(' ')[0]}.` : 'AgroVigía';
   const par = (u && (u.parcela || (u.alcance && !['todas', 'demo', 'ninguna'].includes(u.alcance) ? u.alcance : ''))) || '';
   const parTxt = par ? `${par}${u.parcela_nombre ? ' · ' + u.parcela_nombre : ''}` : '';
@@ -253,6 +255,7 @@ function setUser(u) {
     ayudante_agronomo: `Apoyas al agrónomo${parTxt ? ' en la parcela ' + parTxt : ''}: revisa alertas y recomendaciones con Vigía.`,
     productor: `Aquí ves cómo está tu parcela ${parTxt}: si va a llover, cómo está la humedad y qué conviene hacer. Pregúntale a Vigía con tus propias palabras.`,
     estudiante: 'Bienvenido al recorrido de AgroVigía: ves las parcelas en solo lectura, sin nombres de productores. Pregúntale a Vigía cómo se interpreta cada dato.',
+    invitado: 'Gracias por acompañarnos. Aquí conoces AgroVigía por dentro: el video, cómo funciona, cómo se integran sus partes y a quién ayuda; más abajo, las 4 parcelas con sus datos en solo lectura. Pregúntale a Vigía lo que quieras saber del proyecto.',
   };
   const lead = !u ? 'Monitoreo inteligente de parcelas en Macuspana, Tabasco: sensores de humedad, temperatura, lluvia y vigor de las plantas, pronóstico del clima, alertas a tiempo y un asistente que orienta a cada productor.'
     : u.alcance === 'ninguna' ? 'Tu cuenta todavía no tiene una parcela asignada. Pide al administrador que te asigne una para ver sus datos.'

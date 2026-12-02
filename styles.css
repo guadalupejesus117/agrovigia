@@ -244,3 +244,7 @@ body.guest .kpis{grid-template-columns:repeat(4,1fr);margin-top:8px}
 
 .puesto .ve{display:block;font-size:12.5px;color:#28463a;margin-top:3px}.puesto .ve b{color:#14845c;display:inline;font-size:12.5px}.reg-note{margin-top:10px}
 .intro-video{display:block;width:100%;max-width:960px;margin:0 auto;border-radius:14px;background:#0b3b2e;aspect-ratio:16/9}
+/* Invitado a la presentación: ve también la explicación del proyecto, sin los botones de entrar o solicitar cuenta */
+body.member.visita section.guest-only{display:block!important}
+body.member.visita .hero-actions a[href="#video"]{display:inline-flex!important}
+body.member.visita .cta{display:none!important}
