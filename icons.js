@@ -61,7 +61,8 @@
   window.paintIcons = (root = document) => root.querySelectorAll('i[data-i]').forEach(el => { el.outerHTML = icon(el.dataset.i, el.className); });
   // Botón de ojo para ver u ocultar lo que se escribe en cualquier campo de contraseña
   const css = document.createElement('style');
-  css.textContent = '.pw-wrap{position:relative;display:block}.pw-wrap input{padding-right:44px!important;width:100%}.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#667a71;width:34px;height:34px;border-radius:9px;cursor:pointer;display:grid;place-items:center}.pw-eye:hover{background:#eef3ef;color:#0f1f19}.pw-eye .ic{width:18px;height:18px}';
+  // Se oculta el ojo propio de Edge/WebView2 para que no aparezcan dos
+  css.textContent = 'input::-ms-reveal,input::-ms-clear{display:none!important}.pw-wrap{position:relative;display:block}.pw-wrap input{padding-right:44px!important;width:100%}.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#667a71;width:34px;height:34px;border-radius:9px;cursor:pointer;display:grid;place-items:center}.pw-eye:hover{background:#eef3ef;color:#0f1f19}.pw-eye .ic{width:18px;height:18px}';
   document.head.appendChild(css);
   function addEyes(root = document) {
     root.querySelectorAll('input[type=password]:not([data-eye])').forEach(inp => {
