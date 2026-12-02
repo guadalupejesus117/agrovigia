@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3b2e">
+<title>AgroVigía · Monitoreo de parcelas</title>
+<meta name="description" content="Monitoreo de parcelas en Macuspana, Tabasco: sensores, pronóstico del clima, alertas y asistente de IA.">
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+<script src="icons.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#inicio" aria-label="AgroVigía, inicio">
+    <img src="logo.svg" alt="" width="40" height="40">
+    <span class="brand-txt"><b>Agro<span>Vigía</span></b><small>Monitoreo de parcelas · Macuspana</small></span>
+  </a>
+  <nav class="links" aria-label="Secciones">
+    <a href="#proyecto">Proyecto</a><a href="#mapa">Mapa</a><a href="#pronostico">Pronóstico</a><a href="#lecturas">Lecturas</a><a href="#cuenta">Mi espacio</a>
+  </nav>
+  <div class="top-right">
+    <span id="liveStatus" class="status"><span class="dot"></span><span class="txt">Conectando…</span></span>
+    <button id="accountBtn" class="btn primary"><i data-i="user"></i><span>Entrar</span></button>
+  </div>
+</header>
+
+<section class="hero" id="inicio">
+  <div class="hero-in">
+    <div class="hero-copy">
+      <span class="eyebrow"><i data-i="pin"></i>Macuspana, Tabasco · Proyecto universitario</span>
+      <h1>Datos de campo claros para cuidar cada parcela.</h1>
+      <p class="lead">Humedad del suelo, temperatura, lluvia y vigor de las plantas en cada parcela, con pronóstico del clima, alertas al momento y un asistente que orienta a cada integrante del equipo.</p>
+      <div class="hero-actions"><a class="btn primary lg" href="#mapa"><i data-i="map"></i>Ver parcelas</a><button class="btn ghost lg" id="tourBtn"><i data-i="compass"></i>Recorrido guiado</button></div>
+    </div>
+    <div class="kpis">
+      <article><span class="k-ic"><i data-i="sprout"></i></span><div><small>Parcelas</small><b id="parcelCount">—</b></div></article>
+      <article><span class="k-ic"><i data-i="layers"></i></span><div><small>Hectáreas</small><b id="areaCount">—</b></div></article>
+      <article><span class="k-ic"><i data-i="radio"></i></span><div><small>Sensores activos</small><b id="sensorCount">—</b></div></article>
+      <article><span class="k-ic warn"><i data-i="bell"></i></span><div><small>Alertas pendientes</small><b id="alertCount">—</b></div></article>
+      <p class="updated"><i data-i="history"></i>Última lectura <b id="lastReading">—</b> · actualizado <b id="updatedAt">—</b></p>
+    </div>
+  </div>
+</section>
+
+<main class="page">
+  <div id="demoBanner" class="banner" hidden></div>
+
+  <section class="card" id="proyecto">
+    <div class="card-head"><div><span class="kicker">Sobre el proyecto</span><h2>¿Cómo funciona AgroVigía?</h2><p>Productores y técnicos de la comunidad toman decisiones con datos de campo.</p></div></div>
+    <div class="steps">
+      <div class="step"><span class="s-ic"><i data-i="radio"></i></span><b>1. Sensores en campo</b><p>Cada parcela mide humedad del suelo, temperatura, lluvia y NDVI (vigor de las plantas).</p></div>
+      <div class="step"><span class="s-ic"><i data-i="database"></i></span><b>2. Registro central</b><p>Cada lectura, alerta y consulta queda guardada en el sistema del proyecto.</p></div>
+      <div class="step"><span class="s-ic"><i data-i="cloudsun"></i></span><b>3. Pronóstico</b><p>Se consulta el clima de los próximos 3 días en la ubicación de cada parcela.</p></div>
+      <div class="step"><span class="s-ic"><i data-i="sparkles"></i></span><b>4. Recomendaciones</b><p>El sistema avisa riesgos y da consejos según el puesto de cada persona.</p></div>
+    </div>
+    <div class="who">
+      <div><h3><i data-i="eye"></i>Visitantes</h3><p>Cualquiera puede revisar mapa, parcelas, lecturas, pronóstico y alertas <b>sin registrarse</b>.</p></div>
+      <div><h3><i data-i="userplus"></i>¿Quién puede registrarse?</h3><p>Ayudantes de campo, ayudantes del agrónomo, productores e integrantes de cooperativas, y estudiantes. Al registrarte eliges tu puesto y a quién apoyas; <b>el administrador aprueba</b> cada solicitud.</p></div>
+      <div><h3><i data-i="shield"></i>Cuentas principales</h3><p>El administrador, el agrónomo, el técnico y <b>un responsable por cada parcela</b> ya están dados de alta en el sistema.</p></div>
+    </div>
+  </section>
+
+  <section class="grid two" id="mapa">
+    <article class="card map-card" id="mapCard">
+      <div class="card-head"><div><span class="kicker">Ubicación</span><h2>Mapa de parcelas</h2><p>Toca una parcela para ver su detalle completo.</p></div>
+        <div class="tools"><button class="btn sm" id="layerBtn"><i data-i="layers"></i><span>Satélite</span></button><button class="btn sm" id="fitMap"><i data-i="focus"></i><span>Ver todas</span></button><button class="btn sm" id="expandMap"><i data-i="expand"></i><span>Pantalla completa</span></button></div></div>
+      <div id="map" aria-label="Mapa de parcelas"></div>
+      <div class="legend"><span><i class="lgd BAJO"></i>Riesgo bajo</span><span><i class="lgd MEDIO"></i>Medio</span><span><i class="lgd ALTO"></i>Alto</span><span><i class="lgd PENDIENTE"></i>Sin datos</span></div>
+    </article>
+    <article class="card">
+      <div class="card-head"><div><span class="kicker">Estado actual</span><h2>Parcelas</h2><p>Mismas variables en cada punto, con su pronóstico.</p></div></div>
+      <div id="parcelList" class="parcel-list"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+    </article>
+  </section>
+
+  <section class="card detail" id="detail" hidden>
+    <div class="card-head"><div><span class="kicker" id="dKicker">Detalle</span><h2 id="dTitle">Parcela</h2><p id="dSub"></p></div><button class="btn sm" id="dClose"><i data-i="x"></i><span>Cerrar</span></button></div>
+    <div class="detail-grid">
+      <div class="gauges" id="dGauges"></div>
+      <div class="chart-box"><div class="seg" id="chartTabs"><button data-k="humedad_suelo" class="on">Humedad</button><button data-k="temperatura">Temperatura</button><button data-k="lluvia_mm">Lluvia</button><button data-k="ndvi">NDVI</button></div><svg id="chart" viewBox="0 0 600 200" preserveAspectRatio="none" role="img" aria-label="Historial de la parcela"></svg><p class="muted sm" id="chartInfo"></p></div>
+    </div>
+    <h3 class="sub-h"><i data-i="cloudsun"></i>Pronóstico en esta parcela</h3>
+    <div id="dForecast"></div>
+    <div class="rec" id="dRec"></div>
+    <div class="team-mini" id="dTeam"></div>
+  </section>
+
+  <section class="card" id="pronostico">
+    <div class="card-head"><div><span class="kicker">Próximos 3 días</span><h2>Pronóstico por parcela</h2><p>Probabilidad de lluvia y temperatura en la ubicación de cada parcela.</p></div></div>
+    <div class="fc-table" id="fcTable"></div>
+  </section>
+
+  <section class="grid two" id="lecturas">
+    <article class="card"><div class="card-head"><div><span class="kicker">Sensores</span><h2>Últimas lecturas</h2><p id="readingCount">—</p></div></div>
+      <div class="scroll"><table><thead><tr><th>Parcela</th><th>Fecha</th><th>Humedad</th><th>Temp.</th><th>Lluvia</th><th>NDVI</th><th>Riesgo</th></tr></thead><tbody id="readingRows"></tbody></table></div></article>
+    <article class="card"><div class="card-head"><div><span class="kicker">Automáticas</span><h2>Alertas recientes</h2><p>Se generan cuando una lectura supera los umbrales.</p></div></div><div id="alertList" class="alert-list"></div></article>
+  </section>
+
+  <section class="grid" id="cuenta">
+    <article class="card" id="teamCard">
+      <div class="card-head"><div><span class="kicker">Cuenta</span><h2>Mi espacio</h2><p>Tu equipo, tu parcela y tus herramientas.</p></div></div>
+      <div id="guestBox"><p class="muted">Estás como <b>visitante</b>: puedes revisar todo sin cuenta. Si formas parte del equipo, entra o solicita tu cuenta.</p><button class="btn primary" data-open-auth><i data-i="key"></i>Entrar o registrarme</button></div>
+      <div id="rolePanel" hidden>
+        <div class="me"><span class="avatar" id="meAvatar">—</span><div><b id="staffName"></b><span class="muted sm" id="staffUser"></span></div></div>
+        <div class="me-tags" id="meTags"></div>
+        <div id="myTeam"></div>
+        <div id="roleActions"></div>
+        <button id="logout" class="btn"><i data-i="logout"></i>Cerrar sesión</button>
+      </div>
+    </article>
+  </section>
+
+  <footer><img src="logo.svg" alt="" width="28" height="28"><div><b>AgroVigía</b> · Macuspana, Tabasco<br><span class="muted sm">Clima: Open-Meteo · Mapas: OpenStreetMap y Esri. Las recomendaciones son orientativas; ante cualquier duda, revisión en campo.</span></div></footer>
+</main>
+
+<dialog id="welcome" class="dlg welcome">
+  <img src="logo.svg" alt="" width="64" height="64">
+  <h2>Bienvenido a AgroVigía</h2>
+  <p class="muted">Monitoreo de parcelas con sensores, pronóstico del clima y alertas.</p>
+  <div class="choice">
+    <button class="opt" id="visitBtn"><span class="o-ic"><i data-i="eye"></i></span><span><b>Solo quiero revisar</b><small>Sin cuenta. Ves mapa, parcelas, pronóstico y alertas.</small></span><i data-i="chevron"></i></button>
+    <button class="opt" id="welcomeLogin"><span class="o-ic"><i data-i="key"></i></span><span><b>Entrar o registrarme</b><small>Para el equipo: asistente, lecturas y herramientas de tu puesto.</small></span><i data-i="chevron"></i></button>
+  </div>
+</dialog>
+
+<dialog id="authDialog" class="dlg auth">
+  <form method="dialog" class="dlg-x"><button aria-label="Cerrar"><i data-i="x"></i></button></form>
+  <div class="seg full" id="authTabs"><button data-tab="login" class="on">Iniciar sesión</button><button data-tab="register">Solicitar cuenta</button></div>
+  <form id="loginForm" class="form">
+    <label>Usuario<input id="lUser" name="username" autocomplete="username" autocapitalize="none" required></label>
+    <label>Contraseña<input id="lPass" name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary lg"><i data-i="key"></i>Entrar</button>
+  </form>
+  <form id="registerForm" class="form" hidden>
+    <div class="reg-step" data-step="1">
+      <p class="step-t"><b>1 de 3</b> · ¿Qué puesto solicitas?</p>
+      <div id="puestoList" class="puestos"></div>
+    </div>
+    <div class="reg-step" data-step="2" hidden>
+      <p class="step-t"><b>2 de 3</b> · <span id="step2Title">¿A quién apoyas?</span></p>
+      <div id="supBox"><label>Persona a la que apoyas<select id="rSup"></select></label></div>
+      <div id="parBox"><label>Parcela en la que trabajas<select id="rPar"></select></label></div>
+      <label>¿Por qué necesitas la cuenta?<textarea id="rMotivo" rows="3" maxlength="500" placeholder="Ej.: Ayudo a Juan Hernández en las visitas de campo de La Ceiba los fines de semana."></textarea></label>
+      <div class="row-btns"><button type="button" class="btn" data-back="1">Atrás</button><button type="button" class="btn primary" id="toStep3">Continuar</button></div>
+    </div>
+    <div class="reg-step" data-step="3" hidden>
+      <p class="step-t"><b>3 de 3</b> · Tus datos</p>
+      <label>Nombre completo<input id="rName" autocomplete="name" minlength="3" maxlength="100"></label>
+      <label>Usuario<input id="rUser" name="new-username" autocomplete="username" autocapitalize="none" pattern="[A-Za-z][A-Za-z0-9_]{2,39}" title="Empieza con letra; 3 a 40 letras, números o guion bajo"></label>
+      <div class="two-col"><label>Contraseña<input id="rPass" name="new-password" type="password" autocomplete="new-password" minlength="8"></label><label>Repite la contraseña<input id="rPass2" type="password" autocomplete="new-password" minlength="8"></label></div>
+      <div class="summary" id="regSummary"></div>
+      <div class="row-btns"><button type="button" class="btn" data-back="2">Atrás</button><button class="btn primary"><i data-i="send"></i>Enviar solicitud</button></div>
+    </div>
+  </form>
+  <p id="authMessage" class="auth-msg" aria-live="polite"></p>
+</dialog>
+
+<button id="fab" class="fab" aria-label="Abrir asistente"><span class="fab-ic"><i data-i="sprout"></i></span><span class="fab-dot"></span></button>
+<aside id="chatPanel" class="chat-panel" hidden aria-label="Asistente">
+  <header class="cp-head"><span class="cp-av"><i data-i="sprout"></i></span><div><b>Vigía</b><small id="cpState">Asistente de campo · en línea</small></div><button class="cp-x" id="cpClose" aria-label="Cerrar"><i data-i="x"></i></button></header>
+  <div id="chatLocked" class="locked"><span class="l-ic"><i data-i="lock"></i></span><b>Vigía es para el equipo</b><p class="muted">Entra con tu cuenta o solicita una; el administrador la aprueba.</p><button class="btn primary" data-open-auth><i data-i="key"></i>Entrar o solicitar cuenta</button></div>
+  <div id="chatArea" hidden>
+    <div class="chat-top"><select id="chatParcel" aria-label="Parcela"><option value="TODAS">Todas las parcelas</option></select><select id="historySelect" aria-label="Conversaciones anteriores"><option value="">Anteriores…</option></select><button class="btn sm" id="newChat" title="Nueva conversación"><i data-i="plus"></i></button></div>
+    <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+    <div id="focusBox" class="focus"></div>
+    <div class="compose"><textarea id="chatQuestion" maxlength="1200" rows="1" placeholder="Escribe tu pregunta…"></textarea><button class="btn primary" id="sendQuestion" aria-label="Enviar"><i data-i="send"></i></button></div>
+    <p class="muted sm" id="chatStatus" hidden></p>
+  </div>
+</aside>
+<div id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
