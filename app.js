@@ -103,32 +103,24 @@ function render(d) {
   if (selected) fillDetail();
 }
 function setStatus(kind, text) { const s = $('#liveStatus'); s.className = 'status ' + kind; s.querySelector('.txt').textContent = text; }
-// Últimos datos vistos por esta cuenta en este dispositivo; se muestran si el sistema central está apagado
-const LAST = 'agvUltimos';
+// Solo se guarda una copia pública, compartida y sin nombres personales.
+// Nunca se almacena la vista limitada de una cuenta en la caché de visitantes.
+const LAST_PUBLIC = 'agvDatosPublicosV1';
 let OFFLINE = false;
-async function ping() {
-  if (API === null) throw Error('sin dirección');
-  const r = await fetch(API + '/health', { cache: 'no-store' }); if (!r.ok) throw Error('apagado');
-}
 async function refresh() {
-  if (!token()) {  // invitado: solo la presentación del proyecto, sin datos
-    try { await ping(); setStatus('live', 'En línea'); OFFLINE = false; $('#demoBanner').hidden = true; }
-    catch (_) { OFFLINE = true; setStatus('off', 'Fuera de línea'); $('#demoBanner').hidden = false; $('#demoBanner').innerHTML = `${icon('info')}<span><b>Sistema fuera de línea por el momento.</b> El acceso del equipo estará disponible en cuanto el sistema vuelva a estar activo.</span>`; }
-    return;
-  }
   try {
     const d = await api('/api/resumen');
     render(d); setStatus('live', 'En línea'); $('#demoBanner').hidden = true;
     if (OFFLINE) { toast('El sistema volvió a estar en línea.'); if (!ME) api('/api/auth/me').then(x => setUser(x.usuario)).catch(() => { }); }
     OFFLINE = false;
-    try { localStorage.setItem(LAST, JSON.stringify({ t: new Date().toISOString(), d })); } catch (_) { }
+    if (!token()) { try { localStorage.setItem(LAST_PUBLIC, JSON.stringify({ t: new Date().toISOString(), d })); } catch (_) { } }
   } catch (e) {
-    if (!token()) return;
-    let saved = null; try { saved = JSON.parse(localStorage.getItem(LAST) || 'null'); } catch (_) { }
+    let saved = null;
+    if (!token()) { try { saved = JSON.parse(localStorage.getItem(LAST_PUBLIC) || 'null'); } catch (_) { } }
     OFFLINE = true;
     setStatus('off', 'Fuera de línea');
     $('#demoBanner').hidden = false;
-    $('#demoBanner').innerHTML = `${icon('info')}<span><b>Sistema fuera de línea por el momento.</b> ${saved ? `Muestras tus últimos datos (${esc(when(saved.t))}). ` : ''}Se actualizará solo en cuanto el sistema vuelva a estar activo.</span>`;
+    $('#demoBanner').innerHTML = `${icon('info')}<span><b>Sistema fuera de línea por el momento.</b> ${saved ? `Se muestran datos públicos guardados (${esc(when(saved.t))}). ` : ''}Se actualizará solo en cuanto el sistema vuelva a estar activo.</span>`;
     if (saved && (!DATA || DATA._old)) render({ ...saved.d, _old: true });
   }
 }

@@ -20,7 +20,7 @@
     <span class="brand-txt"><b>Agro<span>Vigía</span></b><small>Monitoreo de parcelas · Macuspana</small></span>
   </a>
   <nav class="links" aria-label="Secciones">
-    <a href="#proyecto" class="guest-only">Proyecto</a><a href="#mapa" class="member-only">Mapa</a><a href="#pronostico" class="member-only">Pronóstico</a><a href="#lecturas" class="member-only">Lecturas</a><a href="#cuenta" class="member-only">Mi espacio</a>
+    <a href="#proyecto" class="guest-only">Proyecto</a><a href="#mapa">Mapa</a><a href="#pronostico">Pronóstico</a><a href="#lecturas">Lecturas</a><a href="#cuenta" class="member-only">Mi espacio</a>
   </nav>
   <div class="top-right">
     <span id="liveStatus" class="status"><span class="dot"></span><span class="txt">Conectando…</span></span>
@@ -34,9 +34,9 @@
       <span class="eyebrow"><i data-i="pin"></i>Macuspana, Tabasco · Proyecto universitario</span>
       <h1 id="heroTitle">Datos de campo claros para cuidar cada parcela.</h1>
       <p class="lead" id="heroLead">Humedad del suelo, temperatura, lluvia y vigor de las plantas en cada parcela, con pronóstico del clima, alertas al momento y un asistente que orienta a cada integrante del equipo.</p>
-      <div class="hero-actions"><button class="btn primary lg guest-only" data-open-auth><i data-i="key"></i>Iniciar sesión</button><button class="btn ghost lg guest-only" data-open-register><i data-i="userplus"></i>Solicitar acceso</button><a class="btn primary lg member-only" href="#mapa"><i data-i="map"></i>Ver mis parcelas</a><a class="btn ghost lg member-only" href="#cuenta"><i data-i="user"></i>Mi espacio</a></div>
+      <div class="hero-actions"><button class="btn primary lg guest-only" data-open-auth><i data-i="key"></i>Iniciar sesión</button><button class="btn ghost lg guest-only" data-open-register><i data-i="userplus"></i>Solicitar acceso</button><a class="btn primary lg" href="#mapa"><i data-i="map"></i>Ver parcelas</a><a class="btn ghost lg member-only" href="#cuenta"><i data-i="user"></i>Mi espacio</a></div>
     </div>
-    <div class="kpis member-only">
+    <div class="kpis">
       <article><span class="k-ic"><i data-i="sprout"></i></span><div><small>Parcelas</small><b id="parcelCount">—</b></div></article>
       <article><span class="k-ic"><i data-i="layers"></i></span><div><small>Hectáreas</small><b id="areaCount">—</b></div></article>
       <article><span class="k-ic"><i data-i="radio"></i></span><div><small>Sensores activos</small><b id="sensorCount">—</b></div></article>
@@ -58,7 +58,7 @@
       <div class="step"><span class="s-ic"><i data-i="sparkles"></i></span><b>4. Recomendaciones</b><p>El sistema avisa riesgos y da consejos según el puesto de cada persona.</p></div>
     </div>
     <div class="who">
-      <div><h3><i data-i="eye"></i>Visitantes</h3><p>Cualquiera puede revisar mapa, parcelas, lecturas, pronóstico y alertas <b>sin registrarse</b>.</p></div>
+      <div><h3><i data-i="eye"></i>Visitantes</h3><p>Cualquiera puede revisar el mapa, parcelas, lecturas, pronóstico, alertas e historial <b>sin registrarse</b>. La vista pública no muestra nombres de productores ni datos de cuentas.</p></div>
       <div><h3><i data-i="userplus"></i>¿Quién puede registrarse?</h3><p>Ayudantes de campo, ayudantes del agrónomo, productores e integrantes de cooperativas, y estudiantes. Al registrarte eliges tu puesto y a quién apoyas; <b>el administrador aprueba</b> cada solicitud.</p></div>
       <div><h3><i data-i="shield"></i>Cuentas principales</h3><p>El administrador, el agrónomo, el técnico y <b>un responsable por cada parcela</b> ya están dados de alta en el sistema.</p></div>
     </div>
@@ -66,11 +66,11 @@
 
   <section class="card guest-only access" id="acceso">
     <div class="access-in"><div><span class="kicker">Acceso del equipo</span><h2>¿Formas parte del proyecto?</h2>
-      <p class="muted">Los datos de cada parcela, sus gráficas, el pronóstico y el asistente Vigía están disponibles solo para las personas autorizadas. Cada integrante ve la información de su parcela.</p></div>
+      <p class="muted">Inicia sesión para usar el asistente Vigía con el contexto de tu parcela y acceder a las herramientas de tu rol. Las acciones de registro y administración están restringidas al equipo autorizado.</p></div>
       <div class="access-btns"><button class="btn primary lg" data-open-auth><i data-i="key"></i>Iniciar sesión</button><button class="btn lg" data-open-register><i data-i="userplus"></i>Solicitar acceso</button></div></div>
   </section>
 
-  <section class="grid two member-only" id="mapa">
+  <section class="grid two" id="mapa">
     <article class="card map-card" id="mapCard">
       <div class="card-head"><div><span class="kicker">Ubicación</span><h2>Mapa de parcelas</h2><p>Toca una parcela para ver su detalle completo.</p></div>
         <div class="tools"><button class="btn sm" id="layerBtn"><i data-i="layers"></i><span>Satélite</span></button><button class="btn sm" id="fitMap"><i data-i="focus"></i><span>Ver todas</span></button><button class="btn sm" id="expandMap"><i data-i="expand"></i><span>Pantalla completa</span></button></div></div>
@@ -83,7 +83,7 @@
     </article>
   </section>
 
-  <section class="card detail member-only" id="detail" hidden>
+  <section class="card detail" id="detail" hidden>
     <div class="card-head"><div><span class="kicker" id="dKicker">Detalle</span><h2 id="dTitle">Parcela</h2><p id="dSub"></p></div><button class="btn sm" id="dClose"><i data-i="x"></i><span>Cerrar</span></button></div>
     <div class="detail-grid">
       <div class="gauges" id="dGauges"></div>
@@ -95,12 +95,12 @@
     <div class="team-mini" id="dTeam"></div>
   </section>
 
-  <section class="card member-only" id="pronostico">
+  <section class="card" id="pronostico">
     <div class="card-head"><div><span class="kicker">Próximos 3 días</span><h2>Pronóstico por parcela</h2><p>Probabilidad de lluvia y temperatura en la ubicación de cada parcela.</p></div></div>
     <div class="fc-table" id="fcTable"></div>
   </section>
 
-  <section class="grid two member-only" id="lecturas">
+  <section class="grid two" id="lecturas">
     <article class="card"><div class="card-head"><div><span class="kicker">Sensores</span><h2>Últimas lecturas</h2><p id="readingCount">—</p></div></div>
       <div class="scroll"><table><thead><tr><th>Parcela</th><th>Fecha</th><th>Humedad</th><th>Temp.</th><th>Lluvia</th><th>NDVI</th><th>Riesgo</th></tr></thead><tbody id="readingRows"></tbody></table></div></article>
     <article class="card"><div class="card-head"><div><span class="kicker">Automáticas</span><h2>Alertas recientes</h2><p>Se generan cuando una lectura supera los umbrales.</p></div></div><div id="alertList" class="alert-list"></div></article>
@@ -109,7 +109,7 @@
   <section class="grid member-only" id="cuenta">
     <article class="card" id="teamCard">
       <div class="card-head"><div><span class="kicker">Cuenta</span><h2>Mi espacio</h2><p>Tu equipo, tu parcela y tus herramientas.</p></div></div>
-      <div id="guestBox"><p class="muted">Estás como <b>visitante</b>: puedes revisar todo sin cuenta. Si formas parte del equipo, entra o solicita tu cuenta.</p><button class="btn primary" data-open-auth><i data-i="key"></i>Entrar o registrarme</button></div>
+      <div id="guestBox"><p class="muted">Estás como <b>visitante</b>: puedes consultar los datos públicos de las parcelas. Si formas parte del equipo, entra o solicita tu cuenta para usar las herramientas de tu rol.</p><button class="btn primary" data-open-auth><i data-i="key"></i>Entrar o registrarme</button></div>
       <div id="rolePanel" hidden>
         <div class="me"><span class="avatar" id="meAvatar">—</span><div><b id="staffName"></b><span class="muted sm" id="staffUser"></span></div></div>
         <div class="me-tags" id="meTags"></div>
