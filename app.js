@@ -57,6 +57,8 @@ function drawMap(rows) {
     if (markers[p.codigo]) markers[p.codigo].setLatLng(ll).setIcon(markerIcon(p)).setPopupContent(popup(p));
     else markers[p.codigo] = L.marker(ll, { icon: markerIcon(p) }).bindPopup(popup(p)).on('click', () => openDetail(p.codigo, false)).addTo(layer);
   }
+  const keep = new Set(rows.map(p => p.codigo));
+  for (const c of Object.keys(markers)) if (!keep.has(c)) { layer.removeLayer(markers[c]); delete markers[c]; firstFit = true; }
   if (firstFit && layer.getLayers().length) { map.fitBounds(layer.getBounds(), { padding: [40, 40], maxZoom: 14 }); firstFit = false; }
 }
 $('#fitMap').onclick = () => layer?.getLayers().length && map.fitBounds(layer.getBounds(), { padding: [40, 40], maxZoom: 14 });
@@ -95,8 +97,8 @@ function render(d) {
   $('#alertList').innerHTML = d.alertas.map(a => `<div class="alert ${a.atendida ? 'done' : ''}"><span class="a-ic ${esc(a.nivel)}">${icon('alert')}</span><span class="t">${esc(a.codigo)} · ${esc(a.parcela)} <span class="badge ${esc(a.nivel)}">${esc(a.nivel)}</span>${a.atendida ? '<span class="badge">Atendida</span>' : ''}</span>
     <span><span class="m">${esc(a.mensaje)}</span><br><span class="muted sm">${esc(when(a.creada_en))}</span>${canAttend && !a.atendida ? ` <button class="btn sm" data-attend="${Number(a.id)}">${icon('check')}Marcar atendida</button>` : ''}</span></div>`).join('') || '<p class="muted">Sin alertas registradas.</p>';
   const sel = $('#chatParcel'), cur = sel.value || (ME?.parcela) || 'TODAS';
-  sel.innerHTML = '<option value="TODAS">Todas las parcelas</option>' + d.parcelas.map(p => `<option value="${esc(p.codigo)}">${esc(p.codigo)} · ${esc(p.nombre)}</option>`).join('');
-  sel.value = cur;
+  sel.innerHTML = (d.alcance && d.alcance !== 'todas' ? '' : '<option value="TODAS">Todas las parcelas</option>') + d.parcelas.map(p => `<option value="${esc(p.codigo)}">${esc(p.codigo)} · ${esc(p.nombre)}</option>`).join('');
+  sel.value = cur; if (!sel.value && sel.options.length) sel.selectedIndex = 0;
   drawMap(d.parcelas);
   if (selected) fillDetail();
 }
@@ -205,7 +207,7 @@ $('#toStep3').onclick = () => {
 };
 $('#loginForm').onsubmit = async e => {
   e.preventDefault();
-  try { const x = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ usuario: $('#lUser').value, contrasena: $('#lPass').value }) }); await rememberLogin($('#lUser').value, $('#lPass').value, x.usuario.nombre); localStorage.setItem(TOKEN, x.token); setUser(x.usuario); $('#authDialog').close(); e.target.reset(); toast(`Bienvenido, ${x.usuario.nombre}`); }
+  try { const x = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ usuario: $('#lUser').value, contrasena: $('#lPass').value }) }); await rememberLogin($('#lUser').value, $('#lPass').value, x.usuario.nombre); localStorage.setItem(TOKEN, x.token); setUser(x.usuario); refresh(); $('#authDialog').close(); e.target.reset(); toast(`Bienvenido, ${x.usuario.nombre}`); }
   catch (err) { authMsg(err.message); }
 };
 $('#registerForm').onsubmit = async e => {
@@ -222,7 +224,7 @@ $('#registerForm').onsubmit = async e => {
 async function rememberLogin(id, password, name) {
   try { if (window.PasswordCredential && id && password) await navigator.credentials.store(new PasswordCredential({ id, password, name })); } catch (_) { }
 }
-function logout(expired) { localStorage.removeItem(TOKEN); sessionStorage.removeItem(CONV); ME = null; setUser(null); if (expired) toast('Tu sesión terminó; vuelve a entrar.', true); }
+function logout(expired) { localStorage.removeItem(TOKEN); sessionStorage.removeItem(CONV); ME = null; setUser(null); refresh(); if (expired) toast('Tu sesión terminó; vuelve a entrar.', true); }
 $('#logout').onclick = () => { logout(); toast('Sesión cerrada'); };
 
 function setUser(u) {
@@ -353,6 +355,6 @@ initMap(); setUser(null);
   await resolveApi(); await refresh();
   setInterval(refresh, 5000);
   setInterval(async () => { if (OFFLINE) { await resolveApi(); } }, 30000);
-  if (token()) api('/api/auth/me').then(x => setUser(x.usuario)).catch(() => { });
+  if (token()) api('/api/auth/me').then(x => { setUser(x.usuario); refresh(); }).catch(() => { });
   else if (!localStorage.getItem('solapVisto')) $('#welcome').showModal();
 })();
