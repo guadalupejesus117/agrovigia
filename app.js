@@ -250,7 +250,7 @@ function setUser(u) {
   const acts = $('#roleActions'), f = u.enfoque; acts.innerHTML = '';
   if (f) {
     acts.insertAdjacentHTML('beforeend', `<div class="tool"><h3>${icon('compass')}Tu enfoque: ${esc(f.titulo)}</h3><p>${esc(f.enfoque)}</p></div>`);
-    $('#focusBox').innerHTML = `<div class="fh">${icon('sparkles')}${esc(f.titulo)}</div><p>${esc(f.enfoque)}${u.parcela ? ` Tu parcela asignada es <b>${esc(u.parcela)} · ${esc(u.parcela_nombre)}</b>.` : ''}</p><div class="chips">${f.sugerencias.map(s => `<button class="chip" data-q="${esc(s)}">${icon('sparkles')}${esc(s)}</button>`).join('')}</div>`;
+    $('#focusBox').innerHTML = `<button type="button" class="fh fold" id="foldBtn">${icon('sparkles')}Sugerencias<span class="fold-ic">${icon('chevron')}</span></button><div class="fold-body"><p>${esc(f.enfoque)}${u.parcela ? ` Tu parcela: <b>${esc(u.parcela)} · ${esc(u.parcela_nombre)}</b>.` : ''}</p><div class="chips">${f.sugerencias.map(s => `<button class="chip" data-q="${esc(s)}">${icon('sparkles')}${esc(s)}</button>`).join('')}</div></div>`;
   }
   if (u.permisos.includes('lecturas')) {
     acts.insertAdjacentHTML('beforeend', `<div class="tool"><h3>${icon('clipboard')}Registrar lectura de sensor</h3><form id="readForm" class="form"><label class="full">Sensor<select name="sensor_id" id="sensorSel"></select></label><label>Humedad %<input name="humedad_suelo" type="number" step="0.01" min="0" max="100" required></label><label>Temperatura °C<input name="temperatura" type="number" step="0.01" min="-20" max="70" required></label><label>Lluvia mm<input name="lluvia_mm" type="number" step="0.01" min="0" max="500" required></label><label>NDVI<input name="ndvi" type="number" step="0.001" min="-1" max="1" required></label><button class="btn primary full">${icon('check')}Guardar en PostgreSQL</button></form></div>`);
@@ -310,13 +310,15 @@ function md(text) {
   }
   return html + (list ? '</ul>' : '');
 }
+function setFold(open) { $('#focusBox').classList.toggle('closed', !open); }
 function bubble(text, who, meta) {
+  setFold(false);
   $('#chatMessages .empty-chat')?.remove();
   const d = document.createElement('div'); d.className = 'bubble ' + who;
   if (who === 'assistant') d.innerHTML = md(text); else d.textContent = text;
   $('#chatMessages').appendChild(d); d.scrollIntoView({ block: 'end', behavior: 'smooth' }); return d;
 }
-function emptyChat() { $('#chatMessages').innerHTML = `<div class="empty-chat">${icon('bot')}<br>Pregunta por una parcela o pide un <b>reporte de todas</b>. Respondo con los datos de sensores y el pronóstico de cada parcela.</div>`; }
+function emptyChat() { setFold(true); $('#chatMessages').innerHTML = `<div class="empty-chat">${icon('bot')}<br>Pregunta por una parcela o pide un <b>reporte de todas</b>. Respondo con los datos de sensores y el pronóstico de cada parcela.</div>`; }
 async function loadHistoryList() { try { const x = await api('/api/ia/historial'); $('#historySelect').innerHTML = '<option value="">Anteriores…</option>' + x.conversaciones.map(c => `<option value="${esc(c.public_id)}">${esc(when(c.actualizada_en))} · ${esc(c.parcela || 'Todas')} · ${esc((c.titulo || '').slice(0, 40))}</option>`).join(''); } catch (_) { } }
 $('#historySelect').onchange = async e => {
   if (!e.target.value) return;
@@ -343,6 +345,7 @@ async function tour() {
   if (DATA?.parcelas?.[0]) openDetail(DATA.parcelas[0].codigo, true);
 }
 
+document.addEventListener('click', e => { if (e.target.closest('#foldBtn')) setFold($('#focusBox').classList.contains('closed')); });
 // ------------------------------------------------------------ burbuja del asistente
 function toggleChat(open) { const o = open ?? $('#chatPanel').hidden; $('#chatPanel').hidden = !o; $('#fab').classList.toggle('open', o); if (o && ME) setTimeout(() => $('#chatQuestion').focus(), 50); }
 $('#fab').onclick = () => toggleChat();
